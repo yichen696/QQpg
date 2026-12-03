@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>QQ号评估工具</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f6f8; --card:#fff; --text:#1a1d23; --sub:#6b7280; --line:#e8eaed;
+  --primary:#4f6ef7; --primary-bg:rgba(79,110,247,.09);
+  --success:#10b981; --success-bg:rgba(16,185,129,.09);
+  --warn:#f59e0b; --warn-bg:rgba(245,158,11,.1);
+  --danger:#ef4444; --danger-bg:rgba(239,68,68,.08);
+  --gold:#c9a227;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0f1115;--card:#181b21;--text:#e8eaed;--sub:#9aa3af;--line:#262a32;
+  --primary:#6d87ff;--primary-bg:rgba(109,135,255,.14);
+  --success:#34d399;--success-bg:rgba(52,211,153,.14);
+  --warn:#fbbf24;--warn-bg:rgba(251,191,36,.14);
+  --danger:#f87171;--danger-bg:rgba(248,113,113,.12);}
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.6;
+  padding:calc(30px + env(safe-area-inset-top,0px)) 12px 40px;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 8px 24px -12px rgba(0,0,0,.08);
+  padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.card-hd h1{font-size:17px;font-weight:700;display:flex;align-items:center;gap:7px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--primary-bg);color:var(--primary);font-weight:600}
+
+label{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.input-row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--text);font-size:16px;font-weight:600;letter-spacing:.5px;outline:none;transition:.2s}
+input[type=text]:focus{border-color:var(--primary);background:var(--card);box-shadow:0 0 0 3px var(--primary-bg)}
+input[type=text]::placeholder{color:var(--sub);font-weight:400;letter-spacing:0;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;transition:.18s}
+.btn-main{height:46px;padding:0 20px;border-radius:12px;background:var(--primary);color:#fff;font-size:15px;font-weight:600;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 4px 12px -4px var(--primary)}
+.btn-main:active{transform:scale(.97);filter:brightness(.95)}
+.err{display:none;margin-top:10px;font-size:13px;color:var(--danger);background:var(--danger-bg);padding:8px 12px;border-radius:9px}
+.err.show{display:block;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+#result{display:none}
+#result.show{display:block;animation:fadeUp .32s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{border:1px solid var(--line);border-radius:14px;padding:22px 16px;text-align:center;margin-bottom:14px;
+  background:linear-gradient(180deg,var(--primary-bg),transparent)}
+.rare{display:inline-block;font-size:12px;font-weight:600;padding:4px 14px;border-radius:20px;
+  background:var(--primary-bg);color:var(--primary);margin-bottom:12px}
+.price{font-size:32px;font-weight:800;color:var(--primary);line-height:1.15;letter-spacing:-.5px;
+  font-variant-numeric:tabular-nums;word-break:break-word}
+.price-sub{font-size:12px;color:var(--sub);margin-top:4px}
+.stars{font-size:19px;letter-spacing:2px;margin:12px 0 4px;color:var(--warn)}
+.stars .off{color:var(--line)}
+.lvl{display:inline-block;font-size:13px;font-weight:700;padding:4px 14px;border-radius:20px;
+  background:var(--warn-bg);color:var(--warn);margin-top:6px}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.mini{background:var(--bg);border-radius:11px;padding:11px 8px;text-align:center}
+.mini .k{font-size:11px;color:var(--sub);margin-bottom:3px}
+.mini .v{font-size:14px;font-weight:700;word-break:break-all}
+.mini .v.blue{color:var(--primary)}
+
+.sec-title{font-size:13.5px;font-weight:700;margin:16px 0 9px;display:flex;align-items:center;gap:6px}
+.sec-title::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--primary)}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;background:var(--primary-bg);color:var(--primary)}
+.tag.g{background:var(--success-bg);color:var(--success)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;color:var(--sub);font-weight:600;padding:8px 6px;border-bottom:1.5px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.dim{color:var(--sub);font-size:12.5px}
+td.r{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.up{color:var(--success)}.down{color:var(--danger)}.base{color:var(--primary)}
+
+.report{background:var(--bg);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.85;
+  white-space:pre-wrap;word-break:break-word;color:var(--text);border:1px solid var(--line);
+  font-family:inherit;max-height:340px;overflow-y:auto}
+.rpt-hd{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;flex-wrap:wrap}
+.btn-sm{height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.btn-p{background:var(--primary);color:#fff}
+.btn-o{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-sm:active{transform:scale(.96)}
+
+.toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);background:rgba(28,32,40,.94);color:#fff;
+  padding:11px 20px;border-radius:11px;font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;
+  transition:.26s;z-index:999;backdrop-filter:blur(8px);max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;
+  z-index:500;padding:16px;backdrop-filter:blur(3px)}
+.modal.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--card);border-radius:16px;width:100%;max-width:420px;max-height:92vh;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);
+  font-size:15px;font-weight:700;flex-shrink:0}
+.x{width:30px;height:30px;border-radius:50%;background:var(--bg);color:var(--sub);font-size:19px;
+  display:flex;align-items:center;justify-content:center;line-height:1}
+.modal-bd{overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch;flex:1}
+.modal-bd img{width:100%;display:block;border-radius:9px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.modal-ft{display:flex;gap:9px;padding:12px 14px;border-top:1px solid var(--line);flex-shrink:0}
+.modal-ft button{flex:1;height:42px;border-radius:11px;font-size:14px;font-weight:600}
+.ft-cancel{background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+.ft-ok{background:var(--primary);color:#fff}
+
+.foot{text-align:center;font-size:11.5px;color:var(--sub);margin-top:18px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="card-hd">
+      <h1>💰 QQ号价值评估器</h1>
+      <div class="chips">
+        <span class="chip">稀缺度分析</span>
+        <span class="chip">靓号识别</span>
+        <span class="chip">免费评估</span>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <label for="qq">🐧 QQ号码</label>
+      <div class="input-row">
+        <input type="text" id="qq" inputmode="numeric" maxlength="11" autocomplete="off"
+               placeholder="请输入查询QQ号">
+        <button type="submit" class="btn-main">开始评估</button>
+      </div>
+      <div class="err" id="err"></div>
+    </form>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <div class="hero">
+        <div class="rare" id="rareBadge">稀有度 —</div>
+        <div class="price" id="price">—</div>
+        <div class="price-sub">预估价值区间（元）</div>
+        <div class="stars" id="stars"></div>
+        <div class="lvl" id="lvl">—</div>
+      </div>
+
+      <div class="grid3">
+        <div class="mini"><div class="k">号码位数</div><div class="v blue" id="mDigits">—</div></div>
+        <div class="mini"><div class="k">号码预览</div><div class="v" id="mMask">—</div></div>
+        <div class="mini"><div class="k">基准价</div><div class="v" id="mBase">—</div></div>
+      </div>
+      <div class="mini" style="margin-bottom:14px;background:var(--primary-bg)">
+        <div class="k">综合倍率</div><div class="v blue" id="mMult" style="font-size:17px">×1.00</div>
+      </div>
+
+      <div class="sec-title">号码特征标签</div>
+      <div class="tags" id="tags"></div>
+
+      <div class="sec-title">价值分析明细</div>
+      <table>
+        <thead><tr><th>评估维度</th><th>说明</th><th style="text-align:right">影响</th></tr></thead>
+        <tbody id="factors"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-hd" style="margin-bottom:12px">
+        <h1 style="font-size:15px">📄 完整评估报告</h1>
+        <div class="rpt-hd" style="margin:0">
+          <button type="button" class="btn-sm btn-p" id="certBtn">🏅 获取证书</button>
+          <button type="button" class="btn-sm btn-o" id="copyBtn">复制报告</button>
+        </div>
+      </div>
+      <div class="report" id="report"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    本工具估值为算法模拟的市场参考价，仅供娱乐参考，非腾讯官方定价<br>
+    真实交易价格受市场供需、账号等级、会员状态等因素影响
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-hd"><span>证书预览</span><button class="x" id="modalX">×</button></div>
+    <div class="modal-bd"><img id="certImg" alt="号码认证证书"></div>
+    <div class="modal-ft">
+      <button class="ft-cancel" id="modalCancel">关闭</button>
+      <button class="ft-ok" id="modalSave">下载图片</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ 配置表 ============ */
+var BASE  = {5:60000, 6:9000, 7:2000, 8:350, 9:60, 10:15, 11:5};
+var TIER  = {5:'极稀缺短号', 6:'很稀缺短号', 7:'较稀缺短号', 8:'中档号码',
+             9:'普通长号', 10:'大众号码', 11:'常见长号'};
+// 连续相同位数 -> 倍率加成
+var RUN_BONUS = {3:0.5, 4:3.5, 5:12, 6:18, 7:22, 8:26};   // >=9 归到超级炸弹 30
+var RUN_NAME  = {3:'豹子号', 4:'炸弹号', 5:'炸弹号', 6:'炸弹号', 7:'炸弹号', 8:'炸弹号'};
+// 顺子长度 -> 倍率
+function seqBonus(len){ if(len>=6) return {b:8,   n:'超级顺子'};
+                        if(len===5) return {b:2.5, n:'顺子号'};
+                        if(len===4) return {b:0.7, n:'顺子号'};
+                        return null; }
+// 尾号
+var TAIL = {'0':{b:0.1,d:'尾号 0（圆满）'}, '6':{b:0.2,d:'尾号 6（顺）'},
+            '8':{b:0.35,d:'尾号 8（发）'},   '9':{b:0.2,d:'尾号 9（久）'}};
+// 特殊含义（按长度降序匹配，不重叠）
+var PATTERNS = [
+  ['5201314','我爱你一生一世'], ['1314520','一生一世我爱你'],
+  ['1314','一生一世'], ['520','我爱你'],
+  ['666','六六大顺'], ['888','发发发'],
+  ['999','长长久久'], ['168','一路发']
+];
+
+/* ============ 工具函数 ============ */
+function fmtMoney(v){
+  v = Math.round(v);
+  if(v >= 10000){
+    var w = v/10000;
+    var s = w >= 100 ? Math.round(w) : Math.round(w*10)/10;
+    return (s % 1 === 0 ? s.toFixed(0) : s.toFixed(1)) + ' 万';
+  }
+  return v.toLocaleString('en-US');
+}
+function fmtBase(v){ return v >= 10000 ? (v/10000).toFixed(1)+' 万' : v.toLocaleString('en-US')+' 元'; }
+function mask(qq){ return qq.slice(0,2) + '****' + qq.slice(-2); }
+
+/* ============ 核心算法 ============ */
+function analyze(qq){
+  var n = qq.length;
+  var F = [];        // 明细行 {name, desc, delta, isBase}
+  var mult = 1;
+  var feats = [];    // 特征标签 {text, type}  type: primary|success
+
+  /* 1. 位数稀缺度 */
+  F.push({name:'位数稀缺度', desc:n+' 位号 · '+TIER[n], delta:0, isBase:true, base:BASE[n]});
+  var digitTag = n + ' 位 · ' + TIER[n];
+
+  /* 2. 全同号 */
+  var allSame = /^(\d)\1*$/.test(qq);
+  if(allSame){
+    F.push({name:'全同号', desc:'整号 '+qq[0]+'×'+n+' 全同', delta:60});
+    mult += 60;
+    feats.push({text:'全同号', type:'success'});
+  }
+
+  /* 3. 连续相同 —— 炸弹/豹子 */
+  var runs = [], i = 0;
+  while(i < n){
+    var j = i;
+    while(j+1 < n && qq[j+1] === qq[i]) j++;
+    runs.push({ch:qq[i], len:j-i+1, start:i});
+    i = j+1;
+  }
+  var maxRun = 0;
+  runs.forEach(function(r){ if(r.len > maxRun) maxRun = r.len; });
+
+  if(!allSame){
+    if(maxRun >= 9){
+      var big = runs.filter(function(r){return r.len===maxRun;})[0];
+      F.push({name:'超级炸弹号', desc:'连续 '+maxRun+' 位 '+big.ch, delta:30});
+      mult += 30;
+      feats.push({text:'超级炸弹', type:'success'});
+    } else if(maxRun >= 4){
+      var rr = runs.filter(function(r){return r.len===maxRun;})[0];
+      var bonus = RUN_BONUS[maxRun] || 3.5;
+      F.push({name:'炸弹号', desc:'连续 '+maxRun+' 位 '+rr.ch, delta:bonus});
+      mult += bonus;
+      feats.push({text:maxRun===5?'五连炸弹':(maxRun===4?'炸弹号':'多连炸弹'), type:'success'});
+    }
+    // 豹子号（三连），排除已被炸弹覆盖的
+    if(maxRun === 3){
+      var triples = runs.filter(function(r){return r.len===3;});
+      if(triples.length){
+        F.push({name:'豹子号', desc:'三连 '+triples[0].ch+' ×'+triples.length+' 组',
+                delta:0.5*triples.length});
+        mult += 0.5*triples.length;
+        feats.push({text:'豹子号', type:'success'});
+      }
+    }
+  }
+
+  /* 4. 顺子（递增/递减连续） */
+  var bestSeq = 1, seqDir = 0;
+  var cur = 1;
+  for(var k=1;k<n;k++){
+    var d = (+qq[k]) - (+qq[k-1]);
+    if((d===1 || d===-1) && (seqDir===0 || d===seqDir)){
+      cur++; seqDir = d;
+    } else if(d===1 || d===-1){
+      cur = 2; seqDir = d;
+    } else {
+      cur = 1; seqDir = 0;
+    }
+    if(cur > bestSeq) bestSeq = cur;
+  }
+  if(bestSeq >= 4){
+    var sb = seqBonus(bestSeq);
+    if(sb){
+      F.push({name:sb.n, desc:bestSeq+' 位连续顺号', delta:sb.b});
+      mult += sb.b;
+      feats.push({text:sb.n==='超级顺子'?'超级顺子':'顺子', type:'success'});
+    }
+  }
+
+  /* 5. 回文 */
+  var rv = qq.split('').reverse().join('');
+  if(rv === qq && !allSame){
+    F.push({name:'回文号', desc:'正读反读一致', delta:0.6});
+    mult += 0.6;
+    feats.push({text:'回文号', type:'success'});
+  } else if(rv === qq && allSame){
+    // 全同号必然回文，原版也会加
+    F.push({name:'回文号', desc:'正读反读一致', delta:0.6});
+    mult += 0.6;
+    feats.push({text:'回文号', type:'success'});
+  }
+
+  /* 6. 吉利数字 6/8/9 —— 满 3 个才计入（实测阈值） */
+  var lucky = 0;
+  for(var q=0;q<n;q++){ if(qq[q]==='6'||qq[q]==='8'||qq[q]==='9') lucky++; }
+  if(lucky >= 3){
+    F.push({name:'吉利数字', desc:'含 '+lucky+' 个 6/8/9', delta:0.12*lucky});
+    mult += 0.12*lucky;
+    feats.push({text:'多吉利数', type:'success'});
+  }
+
+  /* 7. 尾号 */
+  var tail = qq[n-1];
+  if(TAIL[tail]){
+    F.push({name:'尾号吉利', desc:TAIL[tail].d, delta:TAIL[tail].b});
+    mult += TAIL[tail].b;
+    feats.push({text:'尾号'+tail, type:'success'});
+  }
+
+  /* 8. 含 4 */
+  var four = (qq.match(/4/g)||[]).length;
+  if(four > 0){
+    F.push({name:'含数字4', desc:'含 '+four+' 个 4（民间偏好小幅减权）', delta:-0.15*four});
+    mult += -0.15*four;
+  }
+
+  /* 9. 特殊含义：按「出现位置靠左优先、同位置取更长」贪心匹配，互不重叠 */
+  var occ = [];
+  PATTERNS.forEach(function(p){
+    var pat = p[0], idx = qq.indexOf(pat);
+    while(idx >= 0){
+      occ.push({start:idx, len:pat.length, pat:pat, name:p[1]});
+      idx = qq.indexOf(pat, idx+1);
+    }
+  });
+  occ.sort(function(a,b){
+    if(a.start !== b.start) return a.start - b.start;
+    return b.len - a.len;                 // 同起点取更长
+  });
+  var used = new Array(n).fill(false);
+  var taken = {};                          // 同一图案只计一次（实测：88888888 只加一个 +0.5）
+  occ.forEach(function(o){
+    if(taken[o.pat]) return;
+    var ok = true;
+    for(var t=o.start;t<o.start+o.len;t++){ if(used[t]){ ok=false; break; } }
+    if(!ok) return;
+    for(var t2=o.start;t2<o.start+o.len;t2++) used[t2] = true;
+    taken[o.pat] = true;
+    F.push({name:'特殊含义', desc:o.pat+'（'+o.name+'）', delta:0.5});
+    mult += 0.5;
+    feats.push({text:o.pat+'·'+o.name, type:'primary'});
+  });
+
+  /* 10. 汇总 */
+  var value = BASE[n] * mult;
+  var low = value * 0.7, high = value * 1.3;
+  var t = tierOf(value);
+
+  // 连续号信息（报告用）
+  var seqInfo = bestSeq >= 2 ? '顺子 '+bestSeq+' 位' : '顺子 1 位';
+  var runInfo = maxRun >= 2 ? '最长连号 '+maxRun : '最长连号 1';
+
+  return {
+    qq:qq, n:n, mult:mult, value:value, low:low, high:high,
+    base:BASE[n], tierName:TIER[n], factors:F, feats:feats,
+    digitTag:digitTag, stars:t.stars, level:t.name,
+    lucky:lucky, four:four, bestSeq:bestSeq, maxRun:maxRun
+  };
+}
+
+function tierOf(v){
+  if(v >= 500000) return {name:'极品', stars:5};
+  if(v >= 100000) return {name:'珍藏', stars:5};
+  if(v >= 20000)  return {name:'稀有', stars:4};
+  if(v >= 4000)   return {name:'精品', stars:3};
+  if(v >= 500)    return {name:'优良', stars:2};
+  if(v >= 100)    return {name:'常见', stars:1};
+  return {name:'普通', stars:1};
+}
+
+/* ============ 渲染 ============ */
+var $ = function(id){ return document.getElementById(id); };
+var state = null;
+
+function render(r){
+  state = r;
+
+  $('rareBadge').textContent = '稀有度 · ' + r.level;
+  $('price').textContent = fmtMoney(r.low) + ' ~ ' + fmtMoney(r.high);
+
+  var s = '';
+  for(var i=0;i<5;i++){
+    s += '<span class="' + (i < r.stars ? '' : 'off') + '">★</span>';
+  }
+  $('stars').innerHTML = s;
+  $('lvl').textContent = r.level;
+
+  $('mDigits').textContent = r.n + ' 位';
+  $('mMask').textContent = mask(r.qq);
+  $('mBase').textContent = fmtBase(r.base);
+  $('mMult').textContent = '×' + (Math.round(r.mult*100)/100).toFixed(2);
+
+  // 标签
+  var th = '<span class="tag">' + r.digitTag + '</span>';
+  r.feats.forEach(function(f){
+    th += '<span class="tag ' + (f.type==='success'?'g':'') + '">' + f.text + '</span>';
+  });
+  $('tags').innerHTML = th;
+
+  // 明细
+  var rows = '';
+  r.factors.forEach(function(f){
+    var right;
+    if(f.isBase){
+      right = '<span class="base">基准 ' + fmtBase(f.base) + '</span>';
+    } else {
+      var sign = f.delta > 0 ? '+' : '−';
+      var cls  = f.delta > 0 ? 'up' : 'down';
+      right = '<span class="' + cls + '">' + sign + (Math.round(Math.abs(f.delta)*100)/100) + '</span>';
+    }
+    rows += '<tr><td style="font-weight:600">' + f.name + '</td>' +
+            '<td class="dim">' + f.desc + '</td>' +
+            '<td class="r">' + right + '</td></tr>';
+  });
+  // 合计行
+  rows += '<tr><td style="font-weight:700">综合估价</td>' +
+          '<td class="dim">基准 ' + fmtBase(r.base) + ' × ' +
+          (Math.round(r.mult*100)/100).toFixed(2) + '</td>' +
+          '<td class="r base">' + fmtMoney(r.value) + '</td></tr>';
+  $('factors').innerHTML = rows;
+
+  // 报告
+  var featText = [r.digitTag].concat(r.feats.map(function(f){return f.text;})).join('、');
+  var stars = '★★★★★'.slice(0, r.stars) + '☆☆☆☆☆'.slice(0, 5-r.stars);
+
+  var rpt =
+'QQ号 ' + r.qq + ' 价值评估报告\n\n' +
+'【估价】' + fmtMoney(r.low) + ' ~ ' + fmtMoney(r.high) + '（' + r.level + ' · ' + stars + '）\n' +
+'【位数】' + r.n + ' 位 · ' + r.tierName + '，基准价 ' + fmtBase(r.base) + '\n' +
+'【形态】' + featText + '\n' +
+'【吉数】6/8/9 共 ' + r.lucky + ' 个，含 4 共 ' + r.four + ' 个；最长连号 ' + r.maxRun +
+'、顺子 ' + r.bestSeq + ' 位\n' +
+'【倍率】综合倍率 ×' + (Math.round(r.mult*100)/100).toFixed(2) + '（基准 × 各形态/吉数加减权）\n\n' +
+'（本估值为算法模拟的市场参考价，仅供娱乐参考，非腾讯官方定价，实际交易价格受市场供需影响）';
+
+  $('report').textContent = rpt;
+  $('result').classList.add('show');
+}
+
+/* ============ 交互 ============ */
+$('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var v = $('qq').value.trim();
+  // 全角转半角
+  v = v.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); });
+
+  if(!/^\d+$/.test(v)){
+    showErr('请输入纯数字的QQ号');
+    return;
+  }
+  if(v.length < 5){
+    showErr('QQ号至少 5 位，当前 ' + v.length + ' 位');
+    return;
+  }
+  if(v.length > 11){
+    showErr('QQ号最多 11 位，当前 ' + v.length + ' 位');
+    return;
+  }
+  if(v[0] === '0'){
+    showErr('QQ号首位不能为 0');
+    return;
+  }
+  hideErr();
+  render(analyze(v));
+  // 滚到结果
+  setTimeout(function(){
+    var el = $('result');
+    if(el && el.getBoundingClientRect().top > window.innerHeight * 0.6){
+      el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }, 60);
+});
+
+function showErr(msg){
+  var e = $('err');
+  e.textContent = '⚠ ' + msg;
+  e.classList.add('show');
+  e.style.animation = 'none';
+  void e.offsetWidth;
+  e.style.animation = '';
+  $('result').classList.remove('show');   // 修复原版 bug：无效输入清空结果
+}
+function hideErr(){ $('err').classList.remove('show'); }
+
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+}
+
+/* 复制报告 */
+$('copyBtn').addEventListener('click', function(){
+  if(!state) return;
+  var txt = $('report').textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('报告已复制'); },
+      function(){ fallbackCopy(txt); });
+  } else {
+    fallbackCopy(txt);
+  }
+});
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); toast('报告已复制'); }
+  catch(e){ toast('复制失败，请手动选择'); }
+  document.body.removeChild(ta);
+}
+
+/* ============ 证书生成（Canvas 手绘） ============ */
+var certDataURL = '';
+
+function buildCert(r){
+  var W = 720, H = 1000, S = 2;     // S: 超采样倍数
+  var c = document.createElement('canvas');
+  c.width = W*S; c.height = H*S;
+  var x = c.getContext('2d');
+  x.scale(S, S);
+
+  // 背景
+  x.fillStyle = '#fdfcf7';
+  x.fillRect(0,0,W,H);
+  // 外框
+  x.strokeStyle = '#c9a227'; x.lineWidth = 6;
+  x.strokeRect(24,24,W-48,H-48);
+  x.strokeStyle = '#e3d29a'; x.lineWidth = 1.5;
+  x.strokeRect(38,38,W-76,H-76);
+  // 四角装饰
+  x.strokeStyle = '#c9a227'; x.lineWidth = 3;
+  [[24,24],[W-24,24],[24,H-24],[W-24,H-24]].forEach(function(p,idx){
+    var dx = idx%2===0 ? 1 : -1, dy = idx<2 ? 1 : -1;
+    x.beginPath();
+    x.moveTo(p[0]+dx*26, p[1]); x.lineTo(p[0], p[1]); x.lineTo(p[0], p[1]+dy*26);
+    x.stroke();
+  });
+
+  // 顶部徽标条
+  x.fillStyle = '#c9a227';
+  x.font = '600 15px -apple-system,"PingFang SC",sans-serif';
+  x.textAlign = 'center';
+  x.fillText('靓 号 价 值 认 证', W/2, 92);
+
+  // 主标题
+  x.fillStyle = '#1a1d23';
+  x.font = '700 34px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('QQ号价值认证证书', W/2, 148);
+
+  // 分隔线
+  x.strokeStyle = '#e3d29a'; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(W/2-90, 168); x.lineTo(W/2+90, 168); x.stroke();
+
+  // 引导语
+  x.fillStyle = '#6b7280';
+  x.font = '400 15px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('经综合评估，该号码认定为', W/2, 214);
+
+  // 号码
+  x.fillStyle = '#1a1d23';
+  x.font = '800 42px -apple-system,"PingFang SC",sans-serif';
+  x.fillText(r.qq, W/2, 272);
+
+  // 等级徽章
+  var badgeW = 128, badgeH = 38, bx = W/2-badgeW/2, by = 300;
+  x.fillStyle = 'rgba(201,162,39,.14)';
+  roundRect(x, bx, by, badgeW, badgeH, 19); x.fill();
+  x.fillStyle = '#b8860b';
+  x.font = '700 17px -apple-system,"PingFang SC",sans-serif';
+  x.fillText(r.level, W/2, by+26);
+
+  // 价值
+  x.fillStyle = '#6b7280';
+  x.font = '400 14px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('预估价值', W/2, 386);
+
+  x.fillStyle = '#b8860b';
+  x.font = '800 40px -apple-system,"PingFang SC",sans-serif';
+  x.fillText(fmtMoney(r.low) + ' ~ ' + fmtMoney(r.high), W/2, 436);
+
+  // 星
+  x.fillStyle = '#e0a800';
+  x.font = '26px sans-serif';
+  var starStr = '★★★★★'.slice(0, r.stars) + '☆☆☆☆☆'.slice(0, 5-r.stars);
+  x.fillText(starStr, W/2, 486);
+
+  // 稀有等级
+  x.fillStyle = '#6b7280';
+  x.font = '400 14px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('稀有等级 · ' + r.level, W/2, 522);
+
+  // 特征（自动换行）
+  var featArr = [r.digitTag].concat(r.feats.map(function(f){return f.text;}));
+  var featLine = featArr.join('　·　');
+  x.fillStyle = '#4b5563';
+  x.font = '400 14px -apple-system,"PingFang SC",sans-serif';
+  wrapText(x, featLine, W/2, 566, W-140, 26);
+
+  // 分隔
+  x.strokeStyle = '#e8e3d3'; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(80, 780); x.lineTo(W-80, 780); x.stroke();
+
+  // 编号 / 日期
+  x.textAlign = 'left';
+  x.fillStyle = '#9ca3af';
+  x.font = '400 12.5px -apple-system,"PingFang SC",sans-serif';
+  var code = 'QQ' + ymd() + String(Math.floor(Math.random()*900)+100);
+  x.fillText('证书编号  ' + code, 72, 820);
+  x.fillText('评估日期  ' + cnDate(), 72, 846);
+
+  // 印章
+  var sx = W-150, sy = 820, sr = 56;
+  x.save();
+  x.translate(sx, sy);
+  x.rotate(-0.14);
+  x.strokeStyle = 'rgba(200,40,40,.72)'; x.lineWidth = 3;
+  x.beginPath(); x.arc(0,0,sr,0,Math.PI*2); x.stroke();
+  x.strokeStyle = 'rgba(200,40,40,.5)'; x.lineWidth = 1;
+  x.beginPath(); x.arc(0,0,sr-7,0,Math.PI*2); x.stroke();
+  x.fillStyle = 'rgba(200,40,40,.82)';
+  x.textAlign = 'center';
+  x.font = '600 11px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('价值认证', 0, -16);
+  x.font = '600 26px sans-serif';
+  x.fillText('★', 0, 12);
+  x.font = '600 11px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('认证中心', 0, 34);
+  x.restore();
+
+  // 底部说明
+  x.textAlign = 'center';
+  x.fillStyle = '#b0b6bf';
+  x.font = '400 11.5px -apple-system,"PingFang SC",sans-serif';
+  x.fillText('本证书由 QQ号价值评估器 自动生成 · 仅供娱乐参考', W/2, 940);
+
+  return c;
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function wrapText(ctx, text, cx, y, maxW, lh){
+  var line = '', lines = [];
+  for(var i=0;i<text.length;i++){
+    var test = line + text[i];
+    if(ctx.measureText(test).width > maxW && line){
+      lines.push(line); line = text[i];
+    } else { line = test; }
+  }
+  if(line) lines.push(line);
+  lines.forEach(function(l, idx){ ctx.fillText(l, cx, y + idx*lh); });
+}
+function ymd(){
+  var d = new Date();
+  return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+}
+function cnDate(){
+  var d = new Date();
+  return d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+/* 证书按钮 */
+$('certBtn').addEventListener('click', function(){
+  if(!state) return;
+  try{
+    var canvas = buildCert(state);
+    certDataURL = canvas.toDataURL('image/png');
+    $('certImg').src = certDataURL;
+    $('modal').classList.add('show');
+  }catch(e){
+    toast('证书生成失败：' + e.message);
+  }
+});
+$('modalX').addEventListener('click', closeModal);
+$('modalCancel').addEventListener('click', closeModal);
+$('modal').addEventListener('click', function(e){ if(e.target === this) closeModal(); });
+function closeModal(){ $('modal').classList.remove('show'); }
+
+$('modalSave').addEventListener('click', function(){
+  if(!certDataURL) return;
+  var a = document.createElement('a');
+  a.href = certDataURL;
+  a.download = 'QQ' + (state ? state.qq : '') + '_价值认证证书.png';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast('证书已保存');
+});
+
+/* 回车 & 输入过滤 */
+$('qq').addEventListener('input', function(){
+  this.value = this.value.replace(/[^\d０-９]/g,'').slice(0,11);
+});
+
+/* 预填示例（首次打开无输入时展示一个样例，方便理解）
+   原版是空态，这里保持一致：不自动填充 */
+})();
+</script>
+</body>
+</html>
